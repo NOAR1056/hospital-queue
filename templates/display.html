@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}จอแสดงผลเรียกคิวผู้ป่วย - ระบบจัดการคิวโรงพยาบาล{% endblock %}
+
+{% block content %}
+<div
+    id="display-sse-root"
+    hx-ext="sse"
+    sse-connect="/sse/board"
+    class="space-y-6"
+>
+    <!-- Top TV Header Bar -->
+    <div class="bg-slate-900 text-white rounded-2xl shadow-lg p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-teal-500/20 border border-teal-400/30 flex items-center justify-center text-teal-300 text-2xl font-black">
+                +
+            </div>
+            <div>
+                <div class="flex items-center gap-2.5">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                        จอแสดงผลเรียกคิวผู้ป่วยนอก (OPD)
+                    </h1>
+                    <span id="sse-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        เรียลไทม์ (SSE)
+                    </span>
+                </div>
+                <p class="text-slate-300 text-sm mt-1">
+                    กรุณาตรวจสอบหมายเลขคิวและห้องตรวจของท่านเมื่อมีเสียงสัญญาณเรียก
+                </p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <button
+                id="chime-toggle-btn"
+                type="button"
+                onclick="toggleOrTestChime()"
+                class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold shadow-sm transition"
+            >
+                เปิด / ทดสอบเสียงเรียกคิว
+            </button>
+            <div class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-right">
+                <div class="text-[11px] text-slate-400">วันที่ {{ today_date }}</div>
+                <div id="live-clock" class="text-lg font-bold text-teal-300 tabular-nums">--:--:--</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden hook to receive queue-called SSE events for Web Audio API chime -->
+    <div sse-swap="queue-called" hx-swap="none" class="hidden"></div>
+
+    <!-- Direct-Swapped Board Grid -->
+    <div id="display-board-grid" sse-swap="board-updated" hx-swap="innerHTML">
+        {% include "partials/display_board.html" %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Live digital clock
+    function updateDisplayClock() {
+        const el = document.getElementById('live-clock');
+        if (!el) return;
+        const now = new Date();
+        el.textContent = now.toLocaleTimeString('th-TH', { hour12: false });
+    }
+    updateDisplayClock();
+    setInterval(updateDisplayClock, 1000);
+
+    // Web Audio API Two-Tone Hospital Chime
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function ensureAudioContext() {
+        if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+                audioCtx = new AudioContextClass();
+            }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        return audioCtx;
+    }
+
+    function playHospitalChime() {
+        if (!soundEnabled) return;
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const notes = [
+            { freq: 659.25, start: 0.0, duration: 0.35 },  // E5
+            { freq: 880.00, start: 0.28, duration: 0.65 }  // A5
+        ];
+
+        notes.forEach((note) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(note.freq, now + note.start);
+
+            gain.gain.setValueAtTime(0.0001, now + note.start);
+            gain.gain.exponentialRampToValueAtTime(0.28, now + note.start + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + note.start + note.duration);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(now + note.start);
+            osc.stop(now + note.start + note.duration + 0.02);
+        });
+    }
+
+    function toggleOrTestChime() {
+        soundEnabled = true;
+        ensureAudioContext();
+        playHospitalChime();
+        const btn = document.getElementById('chime-toggle-btn');
+        if (btn) {
+            btn.textContent = 'เสียงแจ้งเตือนพร้อมใช้งาน (กดเพื่อทดสอบ)';
+        }
+    }
+
+    // Unlock AudioContext on first user interaction anywhere on the page
+    document.addEventListener('pointerdown', () => {
+        ensureAudioContext();
+    }, { once: true });
+
+    // Listen to SSE queue-called events via htmx-ext-sse
+    const sseRoot = document.getElementById('display-sse-root');
+    if (sseRoot) {
+        sseRoot.addEventListener('htmx:sseMessage', (event) => {
+            if (event.detail && event.detail.type === 'queue-called') {
+                playHospitalChime();
+            }
+        });
+
+        sseRoot.addEventListener('htmx:sseOpen', () => {
+            const badge = document.getElementById('sse-status-badge');
+            if (badge) {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+                badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>เรียลไทม์ (SSE)';
+            }
+        });
+
+        sseRoot.addEventListener('htmx:sseError', () => {
+            const badge = document.getElementById('sse-status-badge');
+            if (badge) {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30';
+                badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span>กำลังเชื่อมต่อใหม่...';
+            }
+        });
+    }
+</script>
+{% endblock %}

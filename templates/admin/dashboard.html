@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}จัดการระบบ (Admin) - ระบบจัดการคิวโรงพยาบาล{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 mb-2">
+                ส่วนผู้ดูแลระบบ (Admin Panel)
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">
+                จัดการแผนก ห้องตรวจ และบัญชีเจ้าหน้าที่
+            </h1>
+            <p class="text-slate-600 text-sm mt-1">
+                เพิ่มหรือเปิด-ปิดการใช้งานแผนกตรวจโรค ห้องตรวจ และสร้างบัญชีสำหรับเจ้าหน้าที่เรียกคิว
+            </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+            <a href="/staff" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition">
+                ไปหน้าเรียกคิว (Staff)
+            </a>
+            <a href="/display" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">
+                จอแสดงผลคิว
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        {% include "partials/admin_departments.html" %}
+        {% include "partials/admin_rooms.html" %}
+    </div>
+
+    {% include "partials/admin_staff.html" %}
+</div>
+{% endblock %}

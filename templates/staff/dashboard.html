@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}แผงควบคุมเจ้าหน้าที่เรียกคิว - ระบบจัดการคิวโรงพยาบาล{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 mb-2">
+                แผงควบคุมเจ้าหน้าที่ (Staff Console)
+            </span>
+            <h1 class="text-2xl font-bold text-slate-900">ระบบเรียกคิวประจำห้องตรวจ</h1>
+            <p class="text-sm text-slate-500 mt-1">
+                ผู้ปฏิบัติงาน: {{ user.full_name }} ({{ user.username }}) · วันที่ {{ today_date }}
+            </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <a href="/display" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">
+                เปิดจอแสดงผลคิว
+            </a>
+        </div>
+    </div>
+
+    {% include "partials/staff_panel.html" %}
+</div>
+{% endblock %}

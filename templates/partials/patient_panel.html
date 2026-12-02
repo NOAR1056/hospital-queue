@@ -1,0 +1,223 @@
+<div
+    id="patient-panel"
+    hx-get="/patient/panel"
+    hx-trigger="sse:queue-updated"
+    hx-target="#patient-panel"
+    hx-swap="outerHTML"
+    class="space-y-8"
+>
+    {% match flash_error %}
+        {% when Some with (msg) %}
+            <div class="rounded-xl bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-sm font-medium">
+                {{ msg }}
+            </div>
+        {% when None %}
+    {% endmatch %}
+
+    {% match flash_success %}
+        {% when Some with (msg) %}
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-sm font-medium">
+                {{ msg }}
+            </div>
+        {% when None %}
+    {% endmatch %}
+
+    <!-- Active Queues Today -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900">คิวของคุณวันนี้</h2>
+                <p class="text-xs text-slate-500 mt-0.5">ติดตามสถานะคิวและจำนวนคิวที่รอก่อนหน้าแบบเรียลไทม์</p>
+            </div>
+            <button
+                type="button"
+                hx-get="/patient/panel"
+                hx-target="#patient-panel"
+                hx-swap="outerHTML"
+                class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition"
+            >
+                รีเฟรชสถานะ
+            </button>
+        </div>
+
+        {% if active_queues.is_empty() %}
+            <div class="rounded-xl bg-slate-50 border border-dashed border-slate-300 p-8 text-center">
+                <p class="text-slate-600 font-medium">คุณยังไม่มีคิวที่กำลังรอหรือกำลังเรียกในวันนี้</p>
+                <p class="text-xs text-slate-500 mt-1">เลือกแผนกด้านล่างเพื่อรับบัตรคิวออนไลน์ได้ทันที</p>
+            </div>
+        {% else %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {% for q in active_queues %}
+                <div class="rounded-2xl border p-5 transition {% if q.status_code == "calling" %}bg-emerald-50/70 border-emerald-300 shadow-sm{% else %}bg-slate-50/70 border-slate-200{% endif %}">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <div class="text-xs font-semibold text-slate-500">
+                                แผนก{{ q.department_name }} ({{ q.department_code }})
+                            </div>
+                            <div class="text-4xl font-extrabold tracking-tight mt-1 {% if q.status_code == "calling" %}text-emerald-700{% else %}text-teal-800{% endif %}">
+                                {{ q.queue_code }}
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold {{ q.badge_class }}">
+                            {{ q.status_label }}
+                        </span>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-200/70 text-sm">
+                        {% if q.status_code == "calling" %}
+                            <div class="font-bold text-emerald-800">
+                                ถึงคิวของคุณแล้ว! กรุณาเข้าตรวจที่:
+                                <span class="underline underline-offset-2">
+                                    {% match q.room_name %}{% when Some with (r) %}{{ r }}{% when None %}ห้องตรวจ{% endmatch %}
+                                </span>
+                            </div>
+                            {% match q.called_at %}
+                                {% when Some with (t) %}
+                                    <div class="text-xs text-emerald-700 mt-1">เวลาเรียกคิว: {{ t }}</div>
+                                {% when None %}
+                            {% endmatch %}
+                        {% else if q.status_code == "waiting" %}
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-600">ลำดับการรอปัจจุบัน:</span>
+                                {% if q.queues_ahead == 0 %}
+                                    <span class="font-bold text-teal-700">คิวถัดไปคือคิวของคุณ!</span>
+                                {% else %}
+                                    <span class="font-bold text-amber-700">รออีก {{ q.queues_ahead }} คิว</span>
+                                {% endif %}
+                            </div>
+                            <div class="text-xs text-slate-500 mt-1">จองเมื่อ: {{ q.created_at }}</div>
+                        {% else %}
+                            <div class="text-orange-800 font-medium">
+                                คิวของคุณถูกข้ามชั่วคราว กรุณาติดต่อเจ้าหน้าที่ประจำแผนกเพื่อเรียกคิวซ้ำ
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {% if q.can_cancel %}
+                    <div class="mt-4 flex justify-end">
+                        <button
+                            type="button"
+                            hx-post="/patient/queues/{{ q.id }}/cancel"
+                            hx-target="#patient-panel"
+                            hx-swap="outerHTML"
+                            hx-confirm="ยืนยันการยกเลิกคิวหมายเลข {{ q.queue_code }} ใช่หรือไม่?"
+                            class="px-3.5 py-1.5 rounded-lg border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold transition"
+                        >
+                            ยกเลิกคิวนี้
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- Book Daily Queue -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <div class="border-b border-slate-100 pb-4 mb-5">
+            <h2 class="text-lg font-bold text-slate-900">จองคิวตรวจประจำวัน ({{ today_date }})</h2>
+            <p class="text-xs text-slate-500 mt-0.5">จำกัดสิทธิ์ 1 คิวที่กำลังรอหรือกำลังเรียก ต่อ 1 แผนกต่อวัน</p>
+        </div>
+
+        {% if departments.is_empty() %}
+            <p class="text-sm text-slate-500">ขณะนี้ยังไม่มีแผนกที่เปิดให้บริการ</p>
+        {% else %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for dept in departments %}
+                <div class="rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:border-teal-300 transition">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-teal-100 text-teal-800 font-extrabold text-lg">
+                                {{ dept.code }}
+                            </span>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                                รออยู่ {{ dept.waiting_count }} คิว
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mt-3">{{ dept.name }}</h3>
+                        <p class="text-xs text-slate-500 mt-1">
+                            คิวที่กำลังเรียก:
+                            {% match dept.calling_code %}
+                                {% when Some with (code) %}
+                                    <span class="font-bold text-emerald-700">{{ code }}</span>
+                                {% when None %}
+                                    <span>ยังไม่มีการเรียกคิว</span>
+                            {% endmatch %}
+                        </p>
+                    </div>
+
+                    <form
+                        hx-post="/patient/queues"
+                        hx-target="#patient-panel"
+                        hx-swap="outerHTML"
+                        class="mt-5"
+                    >
+                        <input type="hidden" name="department_id" value="{{ dept.id }}" />
+                        {% if dept.user_has_active %}
+                            <button
+                                type="submit"
+                                class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-semibold transition"
+                            >
+                                คุณมีคิวในแผนกนี้แล้ว
+                            </button>
+                        {% else %}
+                            <button
+                                type="submit"
+                                class="w-full py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shadow-sm transition"
+                            >
+                                รับบัตรคิวแผนก{{ dept.name }}
+                            </button>
+                        {% endif %}
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- Queue History -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <div class="border-b border-slate-100 pb-4 mb-4">
+            <h2 class="text-lg font-bold text-slate-900">ประวัติการจองคิวล่าสุด</h2>
+            <p class="text-xs text-slate-500 mt-0.5">แสดงรายการย้อนหลังสูงสุด 20 รายการ</p>
+        </div>
+
+        {% if history.is_empty() %}
+            <p class="text-sm text-slate-500 py-4 text-center">ยังไม่มีประวัติการจองคิว</p>
+        {% else %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 bg-slate-50">
+                            <th class="py-2.5 px-3 rounded-tl-lg">วันที่</th>
+                            <th class="py-2.5 px-3">หมายเลขคิว</th>
+                            <th class="py-2.5 px-3">แผนก</th>
+                            <th class="py-2.5 px-3">ห้องตรวจ</th>
+                            <th class="py-2.5 px-3">สถานะ</th>
+                            <th class="py-2.5 px-3">เวลาจอง</th>
+                            <th class="py-2.5 px-3 rounded-tr-lg">เวลาเสร็จสิ้น</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for item in history %}
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="py-3 px-3 text-slate-600">{{ item.queue_date }}</td>
+                            <td class="py-3 px-3 font-bold text-slate-900">{{ item.queue_code }}</td>
+                            <td class="py-3 px-3 text-slate-800">{{ item.department_code }} - {{ item.department_name }}</td>
+                            <td class="py-3 px-3 text-slate-600">{{ item.room_name }}</td>
+                            <td class="py-3 px-3">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ item.badge_class }}">
+                                    {{ item.status_label }}
+                                </span>
+                            </td>
+                            <td class="py-3 px-3 text-xs text-slate-500">{{ item.created_at }}</td>
+                            <td class="py-3 px-3 text-xs text-slate-500">{{ item.completed_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+</div>

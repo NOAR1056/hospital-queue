@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}สมัครสมาชิกผู้ป่วย - ระบบจัดการคิวโรงพยาบาล{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-4">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+        <div class="text-center mb-6">
+            <h1 class="text-2xl font-bold text-slate-900">สมัครสมาชิกผู้ป่วย</h1>
+            <p class="text-sm text-slate-500 mt-1">สร้างบัญชีเพื่อจองคิวตรวจและติดตามสถานะคิวออนไลน์</p>
+        </div>
+
+        {% match error %}
+            {% when Some with (msg) %}
+                <div class="mb-5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-sm">
+                    {{ msg }}
+                </div>
+            {% when None %}
+        {% endmatch %}
+
+        <form method="post" action="/register" class="space-y-4">
+            <div>
+                <label for="username" class="block text-sm font-semibold text-slate-700 mb-1">
+                    ชื่อผู้ใช้ (Username) <span class="text-rose-500">*</span>
+                </label>
+                <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    value="{{ username }}"
+                    required
+                    minlength="3"
+                    maxlength="32"
+                    autocomplete="username"
+                    placeholder="เช่น somchai_99 (ภาษาอังกฤษ/ตัวเลข)"
+                    class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                />
+            </div>
+
+            <div>
+                <label for="full_name" class="block text-sm font-semibold text-slate-700 mb-1">
+                    ชื่อ-นามสกุล <span class="text-rose-500">*</span>
+                </label>
+                <input
+                    id="full_name"
+                    name="full_name"
+                    type="text"
+                    value="{{ full_name }}"
+                    required
+                    placeholder="เช่น นายสมชาย ใจดี"
+                    class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                />
+            </div>
+
+            <div>
+                <label for="phone" class="block text-sm font-semibold text-slate-700 mb-1">
+                    เบอร์โทรศัพท์
+                </label>
+                <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    value="{{ phone }}"
+                    placeholder="เช่น 081-234-5678"
+                    class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                />
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-semibold text-slate-700 mb-1">
+                    รหัสผ่าน <span class="text-rose-500">*</span>
+                </label>
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    required
+                    minlength="6"
+                    autocomplete="new-password"
+                    placeholder="อย่างน้อย 6 ตัวอักษร"
+                    class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                />
+            </div>
+
+            <div>
+                <label for="confirm_password" class="block text-sm font-semibold text-slate-700 mb-1">
+                    ยืนยันรหัสผ่าน <span class="text-rose-500">*</span>
+                </label>
+                <input
+                    id="confirm_password"
+                    name="confirm_password"
+                    type="password"
+                    required
+                    minlength="6"
+                    autocomplete="new-password"
+                    placeholder="กรอกรหัสผ่านอีกครั้ง"
+                    class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                />
+            </div>
+
+            <button
+                type="submit"
+                class="w-full mt-2 py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold shadow-sm transition"
+            >
+                สมัครสมาชิก
+            </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-slate-100 text-center text-sm text-slate-600">
+            มีบัญชีอยู่แล้ว?
+            <a href="/login" class="text-teal-700 hover:text-teal-800 font-semibold underline underline-offset-2">
+                เข้าสู่ระบบ
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section_title }} - ระบบจัดการคิวโรงพยาบาล{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
+        <div>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 mb-2">
+                RBAC Extractor: {{ required_extractor }}
+            </span>
+            <h1 class="text-2xl font-bold text-slate-900">{{ section_title }}</h1>
+            <p class="text-slate-600 mt-1">{{ section_description }}</p>
+        </div>
+    </div>
+
+    <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6 text-sm">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <dt class="text-slate-500">รหัสผู้ใช้</dt>
+            <dd class="font-bold text-slate-900 mt-1">#{{ user.id }} ({{ user.username }})</dd>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <dt class="text-slate-500">ชื่อ-นามสกุล</dt>
+            <dd class="font-bold text-slate-900 mt-1">{{ user.full_name }}</dd>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <dt class="text-slate-500">เบอร์โทรศัพท์</dt>
+            <dd class="font-bold text-slate-900 mt-1">
+                {% match user.phone %}{% when Some with (p) %}{{ p }}{% when None %}-{% endmatch %}
+            </dd>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <dt class="text-slate-500">สิทธิ์การใช้งาน</dt>
+            <dd class="font-bold text-teal-700 mt-1">{{ user.role.thai_label() }} ({{ user.role.as_str() }})</dd>
+        </div>
+    </dl>
+</div>
+{% endblock %}

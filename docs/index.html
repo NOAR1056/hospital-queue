@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="ตัวอย่างหน้าระบบจัดการคิวโรงพยาบาล" />
+    <title>หน้าหลัก - ระบบจัดการคิวโรงพยาบาล</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 flex flex-col">
+    <header class="bg-teal-700 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <a href="#top" class="flex items-center gap-3 font-bold text-lg tracking-wide shrink-0">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/15 text-white text-xl" aria-hidden="true">+</span>
+                <span>ระบบจัดการคิวโรงพยาบาล</span>
+            </a>
+
+            <nav aria-label="เมนูหลัก" class="flex flex-wrap items-center gap-2 sm:gap-3 text-sm font-medium">
+                <a href="#queue-board" class="px-3 py-1.5 rounded-md bg-teal-800 hover:bg-teal-900 transition">จอแสดงผลคิว</a>
+                <button type="button" data-demo-action class="px-3 py-1.5 rounded-md bg-white/15 hover:bg-white/25 transition">สมัครสมาชิก</button>
+                <button type="button" data-demo-action class="px-3 py-1.5 rounded-md bg-white text-teal-800 hover:bg-teal-50 font-semibold transition">เข้าสู่ระบบ</button>
+            </nav>
+        </div>
+    </header>
+
+    <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        <div role="status" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <span class="font-bold">หน้าเว็บตัวอย่าง:</span>
+            ข้อมูลคิวด้านล่างเป็นข้อมูลจำลอง ไม่ได้เชื่อมต่อฐานข้อมูลหรืออัปเดตแบบเรียลไทม์
+        </div>
+
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 pb-6">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 mb-2">
+                        ตัวอย่างระบบจัดการคิวผู้ป่วยนอก
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">
+                        ยินดีต้อนรับสู่ระบบจัดการคิวโรงพยาบาล
+                    </h1>
+                    <p class="text-slate-600 mt-1">
+                        ระบบจองคิวตรวจ แจ้งเตือนสถานะคิว และจอเรียกคิวประจำแผนก
+                    </p>
+                </div>
+                <button type="button" data-demo-action class="shrink-0 px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shadow-sm transition">
+                    จองคิวตรวจ
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-6">
+                <article class="rounded-xl bg-teal-50 border border-teal-100 p-5">
+                    <div class="text-sm font-medium text-teal-700">แผนกที่เปิดให้บริการ</div>
+                    <div class="text-3xl font-bold text-teal-900 mt-1">3 แผนก</div>
+                    <div class="text-xs text-teal-600 mt-1">อายุรกรรม (A), ทันตกรรม (D), กุมารเวช (P)</div>
+                </article>
+
+                <article class="rounded-xl bg-sky-50 border border-sky-100 p-5">
+                    <div class="text-sm font-medium text-sky-700">ห้องตรวจทั้งหมด</div>
+                    <div class="text-3xl font-bold text-sky-900 mt-1">6 ห้อง</div>
+                    <div class="text-xs text-sky-600 mt-1">แยกห้องตรวจตามแผนก</div>
+                </article>
+
+                <article class="rounded-xl bg-slate-50 border border-slate-200 p-5">
+                    <div class="text-sm font-medium text-slate-600">สถานะข้อมูลคิว</div>
+                    <div class="text-3xl font-bold text-slate-900 mt-1">ตัวอย่าง</div>
+                    <div class="text-xs text-slate-500 mt-1">หน้านี้ไม่ได้เชื่อมต่อระบบเรียลไทม์</div>
+                </article>
+            </div>
+        </section>
+
+        <section id="queue-board" class="space-y-6 scroll-mt-6">
+            <div class="bg-slate-900 text-white rounded-2xl shadow-lg p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-teal-500/20 border border-teal-400/30 flex items-center justify-center text-teal-300 text-2xl font-black" aria-hidden="true">+</div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">จอแสดงผลเรียกคิวผู้ป่วยนอก (OPD)</h2>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30">
+                                ข้อมูลจำลอง
+                            </span>
+                        </div>
+                        <p class="text-slate-300 text-sm mt-1">ตัวอย่างหมายเลขคิวและห้องตรวจสำหรับแสดงหน้าตาระบบ</p>
+                    </div>
+                </div>
+                <div class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-left md:text-right">
+                    <div class="text-[11px] text-slate-400">เวลาแสดงตัวอย่าง</div>
+                    <time id="live-clock" class="text-lg font-bold text-teal-300 tabular-nums">--:--:--</time>
+                </div>
+            </div>
+
+            <section class="rounded-2xl bg-gradient-to-r from-teal-700 via-teal-800 to-emerald-800 text-white shadow-lg p-6 sm:p-8 border border-teal-500/40">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-teal-100 text-xs font-bold uppercase tracking-wider">
+                            <span class="w-2 h-2 rounded-full bg-emerald-300" aria-hidden="true"></span>
+                            ตัวอย่างคิวที่กำลังเรียก
+                        </div>
+                        <div class="mt-3 flex flex-wrap items-baseline gap-4">
+                            <span class="text-6xl sm:text-7xl font-black tracking-tight">A-012</span>
+                            <span class="text-xl sm:text-2xl font-bold text-teal-100">แผนกอายุรกรรม (A)</span>
+                        </div>
+                    </div>
+                    <div class="bg-white/15 border border-white/20 rounded-2xl px-6 py-4 text-left md:text-right">
+                        <div class="text-xs font-semibold text-teal-100">เชิญเข้ารับบริการที่</div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-1">ห้องตรวจอายุรกรรม 1</div>
+                        <div class="text-xs text-teal-100/80 mt-1">เวลาเรียกตัวอย่าง: 09:42 น.</div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="bg-slate-800 text-white px-6 py-4 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-teal-500 text-white font-black text-xl">A</span>
+                                <div>
+                                    <h3 class="text-lg font-bold leading-tight">แผนกอายุรกรรม</h3>
+                                    <span class="text-xs text-slate-300">รหัสแผนก A</span>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-700 text-amber-300">รอ 4 คิว</span>
+                        </div>
+                        <div class="p-6">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">กำลังเรียกตรวจ</div>
+                            <div class="rounded-xl bg-emerald-50 border-2 border-emerald-300 p-4 flex items-center justify-between gap-3">
+                                <span class="text-4xl font-black text-emerald-700 tracking-tight">A-012</span>
+                                <div class="text-right">
+                                    <div class="text-sm font-bold text-slate-900">ห้องตรวจอายุรกรรม 1</div>
+                                    <div class="text-[11px] text-emerald-700">เรียกเมื่อ 09:42 น.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 border-t border-slate-100 px-6 py-4">
+                        <div class="text-xs font-semibold text-slate-500 mb-2">คิวถัดไปที่กำลังรอ:</div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700">A-013</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700">A-014</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700">A-015</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="bg-slate-800 text-white px-6 py-4 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-teal-500 text-white font-black text-xl">D</span>
+                                <div>
+                                    <h3 class="text-lg font-bold leading-tight">แผนกทันตกรรม</h3>
+                                    <span class="text-xs text-slate-300">รหัสแผนก D</span>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-700 text-amber-300">รอ 2 คิว</span>
+                        </div>
+                        <div class="p-6">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">กำลังเรียกตรวจ</div>
+                            <div class="rounded-xl bg-emerald-50 border-2 border-emerald-300 p-4 flex items-center justify-between gap-3">
+                                <span class="text-4xl font-black text-emerald-700 tracking-tight">D-006</span>
+                                <div class="text-right">
+                                    <div class="text-sm font-bold text-slate-900">ห้องทันตกรรม 2</div>
+                                    <div class="text-[11px] text-emerald-700">เรียกเมื่อ 09:38 น.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 border-t border-slate-100 px-6 py-4">
+                        <div class="text-xs font-semibold text-slate-500 mb-2">คิวถัดไปที่กำลังรอ:</div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700">D-007</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700">D-008</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="bg-slate-800 text-white px-6 py-4 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-teal-500 text-white font-black text-xl">P</span>
+                                <div>
+                                    <h3 class="text-lg font-bold leading-tight">แผนกกุมารเวช</h3>
+                                    <span class="text-xs text-slate-300">รหัสแผนก P</span>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-700 text-amber-300">รอ 3 คิว</span>
+                        </div>
+                        <div class="p-6">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">กำลังเรียกตรวจ</div>
+                            <div class="rounded-xl bg-slate-50 border border-dashed border-slate-200 py-8 text-center text-slate-400 font-semibold">
+                                -- ยังไม่มีคิวเรียก --
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 border-t border-slate-100 px-6 py-4">
+                        <div class="text-xs font-semibold text-slate-500 mb-2">คิวถัดไปที่กำลังรอ:</div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700">P-003</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700">P-004</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700">P-005</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+        ระบบบริหารจัดการคิวผู้ป่วยนอก (OPD Queue Management System) · หน้าเว็บตัวอย่างสำหรับแสดงผลเท่านั้น
+    </footer>
+
+    <script>
+        const demoNotice = 'นี่เป็นหน้าตัวอย่างสำหรับแสดงผลเท่านั้น';
+
+        document.querySelectorAll('[data-demo-action]').forEach((button) => {
+            button.addEventListener('click', () => window.alert(demoNotice));
+        });
+
+        function updateDisplayClock() {
+            const clock = document.getElementById('live-clock');
+            clock.textContent = new Intl.DateTimeFormat('th-TH', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            }).format(new Date());
+        }
+
+        updateDisplayClock();
+        window.setInterval(updateDisplayClock, 1000);
+    </script>
+</body>
+</html>

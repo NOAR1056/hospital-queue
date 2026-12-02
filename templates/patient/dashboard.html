@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}ระบบจองคิวผู้ป่วย - ระบบจัดการคิวโรงพยาบาล{% endblock %}
+
+{% block content %}
+<div hx-ext="sse" sse-connect="/sse/board" class="space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 mb-2">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800">
+                    พอร์ทัลผู้ป่วย (Patient Portal)
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    อัปเดตคิวอัตโนมัติ
+                </span>
+            </div>
+            <h1 class="text-2xl font-bold text-slate-900">สวัสดีคุณ {{ user.full_name }}</h1>
+            <p class="text-sm text-slate-500 mt-1">
+                ชื่อผู้ใช้: {{ user.username }}
+                {% match user.phone %}
+                    {% when Some with (p) %} &middot; โทรศัพท์: {{ p }} {% when None %}
+                {% endmatch %}
+            </p>
+        </div>
+        <div class="text-left sm:text-right">
+            <div class="text-xs text-slate-500">วันที่ให้บริการ (รีเซ็ตคิวอัตโนมัติรายวัน)</div>
+            <div class="text-lg font-bold text-teal-700">{{ today_date }}</div>
+        </div>
+    </div>
+
+    {% include "partials/patient_panel.html" %}
+</div>
+{% endblock %}
